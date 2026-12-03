@@ -22,8 +22,9 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength -- arquiv
     patch :confirmar, on: :member
   end
 
-  # extrato e historico da issue 3
-  get "extrato", to: "extratos#index", as: :extrato
+  # extrato e historico da issue 3 e exportacao em pdf da issue 11
+  get 'extrato', to: 'extratos#index', as: :extrato
+  get 'extrato/exportar', to: 'extratos#exportar', as: :exportar_extrato
 
   # Configuração do Ponto de Acesso (issue #5)
   get "ponto-de-acesso", to: "pontos_acesso#new", as: :ponto_acesso

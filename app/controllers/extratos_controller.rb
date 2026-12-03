@@ -17,6 +17,16 @@ class ExtratosController < ApplicationController
     consultar(ExtratoHistorico)
   end
 
+  def exportar
+    resultado = ExportacaoHistorico.new(usuario: current_user, **parametros_exportacao).call
+    unless resultado.sucesso?
+      redirect_to extrato_path(parametros_exportacao), alert: resultado.erro
+      return
+    end
+
+    send_data resultado.pdf, filename: resultado.arquivo, type: 'application/pdf', disposition: 'attachment'
+  end
+  
   private
 
   # manda o visitante para o login do estudante e nao para o do operador
@@ -44,5 +54,10 @@ class ExtratosController < ApplicationController
   # efeito: nenhum
   def filtro
     params.permit(:data_inicial, :data_final).to_h.symbolize_keys
+  end
+
+  def parametros_exportacao
+    params.permit(:data_inicial, :data_final, :periodo_referencia, :tipo_refeicao, :restaurante)
+          .to_h.symbolize_keys
   end
 end

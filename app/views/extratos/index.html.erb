@@ -30,8 +30,31 @@
       <%= form.label :data_final, "Data final" %>
       <%= form.text_field :data_final, value: params[:data_final], placeholder: "dd/mm/aaaa" %>
     </div>
+    <div class="field">
+      <%= form.label :periodo_referencia, "Período de referência" %>
+      <%= form.select :periodo_referencia,
+                      options_for_select(["Últimos 30 dias (Maio/2026)", "Últimos 7 dias", "Mês atual"], params[:periodo_referencia]),
+                      { include_blank: "Todos os períodos" } %>
+    </div>
+    <div class="field">
+      <%= form.label :tipo_refeicao, "Tipo de refeição" %>
+      <%= form.select :tipo_refeicao,
+                      options_for_select(["Café da Manhã", "Almoço", "Jantar"], params[:tipo_refeicao]),
+                      { include_blank: "Todas as refeições" } %>
+    </div>
+    <div class="field">
+      <%= form.label :restaurante, "Restaurante" %>
+      <%= form.select :restaurante,
+                      options_for_select(["RU Darcy Ribeiro (Todas as 6 Catracas)", "RU Gama", "RU Planaltina", "RU Ceilândia"], params[:restaurante]),
+                      { include_blank: "Todos os restaurantes" } %>
+    </div>
     <%= form.submit "Filtrar", class: "primary-button" %>
     <%= link_to "Limpar Filtros", extrato_path, id: "limpar-filtros", class: "link-limpar" %>
+    <%= link_to "Exportar PDF",
+                exportar_extrato_path(params.permit(:data_inicial, :data_final, :periodo_referencia, :tipo_refeicao, :restaurante)),
+                id: "exportar-pdf",
+                class: "primary-button",
+                data: { turbo: false } %>
   <% end %>
 
   <% if @resultado.valido? %>
