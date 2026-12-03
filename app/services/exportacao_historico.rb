@@ -2,13 +2,17 @@
 
 # Exportacao em PDF do extrato e historico de refeicoes do estudante (Issue #11).
 class ExportacaoHistorico
+  # Mensagem de falha para erro na geração do PDF
   MSG_FALHA = 'Não foi possível gerar o extrato em PDF. Tente novamente mais tarde.'
 
+  # Faixas de horário para cada tipo de refeição
   FAIXAS_REFEICAO = {
     'Café da Manhã' => 6...11,
     'Almoço' => 11...16,
     'Jantar' => 16...23
   }.freeze
+
+  # Rótulos para os filtros
   ROTULOS_FILTROS = {
     periodo_referencia: 'Período de referência',
     tipo_refeicao: 'Tipo de refeição',

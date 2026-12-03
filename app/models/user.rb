@@ -5,6 +5,7 @@ class User < ApplicationRecord
   # Permite usar tanto :nome (MER) quanto :name (Issue #1 e specs existentes)
   alias_attribute :name, :nome
 
+  # Perfis de acesso permitidos para usuarios do sistema.
   PERFIS = %w[estudante funcionario administrador].freeze
 
   has_many :accesses, dependent: :nullify
@@ -27,6 +28,10 @@ class User < ApplicationRecord
 
   validate :matricula_must_not_be_repeated_digit
 
+  # Verifica se o usuario possui perfil autorizado a operar o terminal.
+  # args: nenhum.
+  # retorna: Boolean (true para funcionario ou administrador, false caso contrario).
+  # efeito: nenhum.
   def operador_autorizado?
     %w[funcionario administrador].include?(perfil)
   end
