@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Namespace das funcionalidades da aplicacao de controle do operador.
 module Operador
   # Controla a autenticacao e o encerramento de sessao dos operadores do RU.
@@ -32,3 +34,33 @@ module Operador
       session.delete(:user_id)
       redirect_to operador_entrar_path
     end
+
+    private
+
+    # Verifica se matricula ou senha foram enviadas em branco.
+    # args: nenhum, le de params.
+    # retorna: Boolean (true se algum campo estiver vazio).
+    # efeito: nenhum.
+    def credenciais_em_branco?
+      params[:matricula].to_s.strip.blank? || params[:senha].to_s.blank?
+    end
+
+    # Busca o usuario pela matricula e valida perfil de operador e senha.
+    # args: nenhum, le de params.
+    # retorna: User autenticado ou nil.
+    # efeito: consulta a tabela users no banco de dados.
+    def autenticar_operador
+      user = User.find_by(matricula: params[:matricula].to_s.strip)
+      user if user&.operador_autorizado? && user.authenticate(params[:senha].to_s)
+    end
+
+    # Renderiza novamente a tela de login com mensagem de erro e status 422.
+    # args: mensagem (String) exibida no alerta.
+    # retorna: renderiza :new com status :unprocessable_content.
+    # efeito: define flash.now[:alert].
+    def render_erro(mensagem)
+      flash.now[:alert] = mensagem
+      render :new, status: :unprocessable_content
+    end
+  end
+end
