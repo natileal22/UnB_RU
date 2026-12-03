@@ -1,3 +1,4 @@
+# Representa um usuario do sistema UnB RU (estudante, funcionario ou administrador).
 class User < ApplicationRecord
   has_secure_password
 

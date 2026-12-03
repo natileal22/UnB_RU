@@ -17,8 +17,12 @@ class ExtratosController < ApplicationController
     consultar(ExtratoHistorico)
   end
 
+  # Exporta o extrato e historico de refeicoes do estudante logado em PDF.
+  # args: nenhum, os filtros opcionais vem de params.
+  # retorna: envia o arquivo PDF como anexo ou redireciona para extrato_path com alerta.
+  # efeito: le o banco de dados e envia arquivo ou redireciona com flash[:alert].
   def exportar
-    resultado = ExportacaoHistorico.new(usuario: current_user, **parametros_exportacao).call
+    resultado = ExportacaoHistorico.new(usuario: current_user, filtros: parametros_exportacao).call
     unless resultado.sucesso?
       redirect_to extrato_path(parametros_exportacao), alert: resultado.erro
       return
