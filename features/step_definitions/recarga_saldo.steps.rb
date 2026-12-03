@@ -59,7 +59,7 @@ Então('o saldo da conta não deve ser atualizado com mais {float} reais') do |_
 end
 
 Então(/^o sistema deve exibir uma mensagem de erro (.+)$/) do |mensagem|
-  expect(page).to have_content(mensagem)
+  expect(page).to have_content(mensagem.gsub(/\A"|"\z/, ''))
 end
 
 Então('a transação não deve ser processada') do
