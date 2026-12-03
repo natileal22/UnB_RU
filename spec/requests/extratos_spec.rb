@@ -116,5 +116,29 @@ RSpec.describe 'Extratos', type: :request do
       expect(response.body).to include('Nenhuma recarga encontrada', 'Nenhuma refeição encontrada')
     end
   end
+
+  describe 'GET /extrato/exportar' do
+      let(:estudante_pdf) do
+        User.create!(nome: 'Ana PDF', matricula: '241099882', password: 'SenhaForte123', perfil: 'estudante')
+      end
+  
+      before do
+        post login_path, params: { matricula: estudante_pdf.matricula, password: 'SenhaForte123' }
+      end
+  
+      it 'envia o extrato em PDF para o estudante autenticado' do
+        get exportar_extrato_path
+        expect(response).to have_http_status(:ok)
+        expect(response.headers['Content-Type']).to include('application/pdf')
+        expect(response.headers['Content-Disposition']).to include('attachment')
+      end
+  
+      it 'redireciona para o extrato com alerta quando ocorre falha na geração' do
+        allow(GeradorPdf).to receive(:gerar).and_raise(StandardError, 'erro interno')
+        get exportar_extrato_path
+        expect(response).to redirect_to(extrato_path)
+        expect(flash[:alert]).to eq(ExportacaoHistorico::MSG_FALHA)
+      end
+    end
 end
 # rubocop:enable Metrics/BlockLength

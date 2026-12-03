@@ -17,6 +17,20 @@ class ExtratosController < ApplicationController
     consultar(ExtratoHistorico)
   end
 
+  # Exporta o extrato e historico de refeicoes do estudante logado em PDF.
+  # args: nenhum, os filtros opcionais vem de params.
+  # retorna: envia o arquivo PDF como anexo ou redireciona para extrato_path com alerta.
+  # efeito: le o banco de dados e envia arquivo ou redireciona com flash[:alert].
+  def exportar
+    resultado = ExportacaoHistorico.new(usuario: current_user, filtros: parametros_exportacao).call
+    unless resultado.sucesso?
+      redirect_to extrato_path(parametros_exportacao), alert: resultado.erro
+      return
+    end
+
+    send_data resultado.pdf, filename: resultado.arquivo, type: 'application/pdf', disposition: 'attachment'
+  end
+  
   private
 
   # manda o visitante para o login do estudante e nao para o do operador
@@ -44,5 +58,10 @@ class ExtratosController < ApplicationController
   # efeito: nenhum
   def filtro
     params.permit(:data_inicial, :data_final).to_h.symbolize_keys
+  end
+
+  def parametros_exportacao
+    params.permit(:data_inicial, :data_final, :periodo_referencia, :tipo_refeicao, :restaurante)
+          .to_h.symbolize_keys
   end
 end
