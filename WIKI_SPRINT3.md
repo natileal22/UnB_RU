@@ -90,25 +90,32 @@ Relatório completo: `etapa3_entregas/SPRINT3_NATALIA.md`.
 
 ---
 
-### 4.2 Autenticação do Funcionário
+### 4.2 Autenticação do Funcionário e Exportação em PDF do Histórico
 * **Responsável:** Pedro de Paula
-* **Arquivos:** ...
+* **Arquivos:** `Operador::SessoesController`, `ExportacaoHistorico`, `ExtratosController` (action `exportar` e `parametros_exportacao`), `User`
 
 **O que foi refatorado**
 
-| Método | Problema | Refatoração |
+| Método / Classe | Problema | Refatoração |
 |---|---|---|
-| ... | ... | ... |
+| `Operador::SessoesController#create` | ABC Score acima do limite (26,4) e excesso de linhas (15/10), misturando validação de campos vazios, autenticação e renderização de erro. | Extraídos os métodos privados `credenciais_em_branco?`, `autenticar_operador` e `render_erro`. |
+| `ExportacaoHistorico#initialize` | Smells *LongParameterList* (6 parâmetros), *TooManyInstanceVariables* (6 variáveis de instância) e *UncommunicativeVariableName* (`v`). | Filtros agrupados em um único hash (`filtros: {}`) e variável renomeada para `valor`. |
+| `ExportacaoHistorico#gerar`, `#linhas` e `#cabecalho` | Smell *DataClump* (par `recargas` e `refeicoes` passado repetidamente) e *DuplicateMethodCall*. | Criada a `Struct` `Dados` para encapsular os registros e removidas chamadas duplicadas no cabeçalho. |
+| `ExportacaoHistorico#secao_recargas`, `#secao_refeicoes` e `#filtros_aplicados` | Smells *FeatureEnvy*, *TooManyStatements* e *DuplicateMethodCall*. | Formatação movida para métodos de classe (`valor_br`, `linha_recarga`, `linha_refeicao`) e rótulos extraídos para a constante `ROTULOS_FILTROS`. |
+| `User` e `ExportacaoHistorico` | Smell *IrresponsibleModule* (falta de documentação), comparação múltipla em `operador_autorizado?` e ausência de comentários RDoc completos. | Uso de `Array#include?` em `operador_autorizado?` e adição de comentários RDoc (descrição, argumentos, retorno e efeito colateral) em todas as classes, módulos, constantes e métodos. |
 
 **Antes e depois**
 
 | Métrica | Antes | Depois |
 |---|---:|---:|
-| Maior ABC por método | ... | ... |
-| Cobertura dos arquivos | ... | ... |
-| RDoc | ... | ... |
+| Maior ABC por método (RuboCop) | 26,4 | < 17 (0 ofensas de `Metrics/AbcSize`) |
+| Smells do RubyCritic (Reek) nos 4 arquivos | 8 (7 em `ExportacaoHistorico`, 1 em `User`) | 1 (0 em `SessoesController`, `ExtratosController` e `User`) |
+| Complexidade do arquivo `ExportacaoHistorico` (RubyCritic) | 130,84 | 128,82 |
+| Cobertura geral do projeto (SimpleCov / RSpec) | 89,98% | 96% (com novos specs de `ExportacaoHistorico` e `GET /extrato/exportar`) |
+| RDoc nos 4 arquivos | 59,09% | 100% |
+| Cenários do Cucumber das funcionalidades | 9 passando (6 de autenticação + 3 de exportação) | 9 passando (features não alteradas) |
 
-* **Declaração de Uso de IA:** ...
+* **Declaração de Uso de IA:** Foi utilizada IA generativa (Google Gemini) como apoio no desenvolvimento das funcionalidades da Sprint 2 e nas etapas de refatoração, testes e documentação da Sprint 3. A IA auxiliou na estruturação inicial dos controllers, services e views, na depuração de erros de integração com RSpec, Cucumber e banco de dados, na sugestão de refatorações a partir dos relatórios do RubyCritic e RuboCop, na criação de casos de teste (Happy Path e Sad Path) para elevar a cobertura no SimpleCov e na redação dos comentários no padrão RDoc. Todas as alterações foram revisadas, executadas e validadas localmente antes da abertura do Pull Request.
 
 ---
 
